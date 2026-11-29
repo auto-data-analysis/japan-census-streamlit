@@ -32,7 +32,8 @@ if df.empty:
 
 # --- グラフ ---
 title = f"{year}年　{gender}　{labor_status}　上位{top_n}都道府県"
-fig = plot_pref_ranking(df, title=title)
+bar_color = COLOR_MALE if gender == "男性" else COLOR_FEMALE
+fig = plot_pref_ranking(df, title=title, bar_color=bar_color)
 st.pyplot(fig)
 
 # --- データテーブル（折りたたみ） ---
