@@ -10,6 +10,8 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 TEXT_COLOR = "#595959"
 COLOR_MALE = "#9DB7F9"  # ブルー系
 COLOR_FEMALE = "#FFA66D"  # オレンジ系
+COLOR_MALE_BAR = "#C5D7FB"  # 棒グラフ用（薄いブルー）
+COLOR_FEMALE_BAR = "#FFC199"  # 棒グラフ用（薄いオレンジ）
 LABEL_MALE = "男性"
 LABEL_FEMALE = "女性"
 

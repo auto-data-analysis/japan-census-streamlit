@@ -3,7 +3,7 @@
 import streamlit as st
 
 from src.query import fetch_pref_ranking, get_labor_status_list, get_year_list
-from src.chart import plot_pref_ranking, COLOR_MALE, COLOR_FEMALE
+from src.chart import plot_pref_ranking, COLOR_MALE_BAR, COLOR_FEMALE_BAR
 
 st.set_page_config(page_title="都道府県別ランキング", page_icon="📊", layout="wide")
 
@@ -32,7 +32,7 @@ if df.empty:
 
 # --- グラフ ---
 title = f"{year}年　{gender}　{labor_status}　上位{top_n}都道府県"
-bar_color = COLOR_MALE if gender == "男性" else COLOR_FEMALE
+bar_color = COLOR_MALE_BAR if gender == "男性" else COLOR_FEMALE_BAR
 fig = plot_pref_ranking(df, title=title, bar_color=bar_color)
 st.pyplot(fig)
 
