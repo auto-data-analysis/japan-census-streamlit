@@ -33,12 +33,13 @@ def get_pref_by_region(region: str | None = None) -> list[str]:
         FROM read_csv_auto('{MASTER_PREF_PATH}') AS p
         JOIN read_csv_auto('{MASTER_REGION_PATH}') AS r
             ON p.region_code = r.region_code
-        WHERE r.region = '{region}'
+        WHERE r.region = $region
         ORDER BY p.area_code
         """
+        rows = duckdb.execute(sql, {"region": region}).fetchall()
     else:
-        sql = f"SELECT pref FROM read_csv_auto('{MASTER_PREF_PATH}') ORDER BY area_code"
-    rows = duckdb.execute(sql).fetchall()
+        sql = "SELECT pref FROM read_csv_auto(?) ORDER BY area_code"
+        rows = duckdb.execute(sql, [MASTER_PREF_PATH]).fetchall()
     return [r[0] for r in rows]
 
 
@@ -105,14 +106,20 @@ def fetch_pref_ranking(
         JOIN read_csv_auto('{MASTER_PREF_PATH}') AS p
             ON RTRIM(CAST(f.area_code AS VARCHAR)) = RTRIM(CAST(p.area_code AS VARCHAR))
     WHERE
-        y.year = {year}
-        AND l.labor_status = '{labor_status}'
-        AND g.gender = '{gender_code}'
+        y.year = $year
+        AND l.labor_status = $labor_status
+        AND g.gender = $gender
     GROUP BY p.pref
     ORDER BY value DESC
-    LIMIT {top_n}
+    LIMIT $top_n
     """
-    return duckdb.execute(sql).df()
+    params = {
+        "year": year,
+        "labor_status": labor_status,
+        "gender": gender_code,
+        "top_n": top_n,
+    }
+    return duckdb.execute(sql, params).df()
 
 
 def fetch_gender_trend(
@@ -133,10 +140,16 @@ def fetch_gender_trend(
     -------
     DataFrame: columns = [year, male, female]
     """
-    # 都道府県フィルタの組み立て
+    params = {
+        "start_year": start_year,
+        "end_year": end_year,
+        "labor_status": labor_status,
+    }
+
+    # 都道府県フィルタの組み立て（SQLに入れるのは固定の文字列のみ。値はバインドする）
     if prefs:
-        pref_list = ", ".join(f"'{p}'" for p in prefs)
-        pref_filter = f"AND p.pref IN ({pref_list})"
+        pref_filter = "AND p.pref IN (SELECT UNNEST($prefs))"
+        params["prefs"] = prefs
     else:
         pref_filter = ""
 
@@ -156,11 +169,11 @@ def fetch_gender_trend(
         JOIN read_csv_auto('{MASTER_PREF_PATH}') AS p
             ON RTRIM(CAST(f.area_code AS VARCHAR)) = RTRIM(CAST(p.area_code AS VARCHAR))
     WHERE
-        y.year BETWEEN {start_year} AND {end_year}
+        y.year BETWEEN $start_year AND $end_year
         AND MOD(y.year, 5) = 0
-        AND l.labor_status = '{labor_status}'
+        AND l.labor_status = $labor_status
         {pref_filter}
     GROUP BY y.year
     ORDER BY y.year
     """
-    return duckdb.execute(sql).df()
+    return duckdb.execute(sql, params).df()
