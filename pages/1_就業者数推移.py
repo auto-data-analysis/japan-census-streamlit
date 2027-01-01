@@ -40,9 +40,15 @@ with st.sidebar:
     )
 
 # --- 集計 ---
-df = fetch_gender_trend(
-    labor_status, start_year, end_year, prefs=selected_prefs or None
-)
+# 都道府県が未選択なら、選んだ地方の全都道府県（「全国」なら絞り込みなし）で集計する
+if selected_prefs:
+    target_prefs = selected_prefs
+elif region != "全国":
+    target_prefs = pref_options
+else:
+    target_prefs = None
+
+df = fetch_gender_trend(labor_status, start_year, end_year, prefs=target_prefs)
 
 if df.empty:
     st.warning("該当するデータがありません。")
