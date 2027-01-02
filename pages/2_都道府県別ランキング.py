@@ -42,4 +42,4 @@ with st.expander("集計データを表示"):
     display_df.columns = ["都道府県", "人数（人）"]
     display_df.index = range(1, len(display_df) + 1)
     display_df.index.name = "順位"
-    st.dataframe(display_df, use_container_width=True)
+    st.dataframe(display_df, width="stretch")

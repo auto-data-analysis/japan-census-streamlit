@@ -70,4 +70,4 @@ st.pyplot(fig)
 with st.expander("集計データを表示"):
     display_df = df[["year", "male", "female"]].copy()
     display_df.columns = ["年", "男性（人）", "女性（人）"]
-    st.dataframe(display_df.set_index("年"), use_container_width=True)
+    st.dataframe(display_df.set_index("年"), width="stretch")
